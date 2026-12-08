@@ -1,0 +1,29 @@
+modules:
+  jira:issuePanel:
+    - key: codegeist-app-hello-world-issue-panel
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: codegeist-app
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  function:
+    - key: resolver
+      handler: index.handler
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/e0ac5e10-17b9-4fdf-9061-c73d0cd741b2
+permissions:
+  scopes:
+    - read:jira-work
+    - read:graph:issue:jira
+    - read:graph:project:jira
+    - read:graph:user:atlassian
+    - read:graph:team:atlassian
+    - read:graph:goal:atlassian
