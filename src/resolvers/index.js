@@ -1,6 +1,7 @@
 import Resolver from '@forge/resolver';
 import api from '@forge/api'
 import { route } from '@forge/api';
+import { processIssue } from '../services/issueProcessor';
 const resolver = new Resolver();
 resolver.define('getCurrentIssue', async (req) => {
   console.log('FULL PAYLOAD:', JSON.stringify(req.payload));
@@ -15,7 +16,9 @@ resolver.define('getCurrentIssue', async (req) => {
   const data = await response.json()
   console.log('JIRA RESPONSE:', JSON.stringify(data));
   if (response.status === 200) {
-    return data
+    const processedIssue = processIssue(data);
+    console.log("PROCESSED ISSUE:", JSON.stringify(processedIssue));
+    return processedIssue;
   } else {
     return {
       error: true,
