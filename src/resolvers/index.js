@@ -16,6 +16,7 @@ resolver.define('getCurrentIssue', async (req) => {
   const data = await response.json()
   console.log('JIRA RESPONSE:', JSON.stringify(data));
   if (response.status === 200) {
+    console.log("BEFORE PROCESS ISSUE");
     const processedIssue = processIssue(data);
     console.log("PROCESSED ISSUE:", JSON.stringify(processedIssue));
     return processedIssue;

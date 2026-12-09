@@ -25,9 +25,9 @@ const App = () => {
   return (
     <>
       <Text>Hello world!</Text>
-      <Text>{data?.fields?.summary}</Text>
-      <Text>{data?.fields?.status?.name}</Text>
-      <Text>{data?.severity}</Text>
+      <Text>{data?.summary}</Text>
+      <Text>{data?.description}</Text>
+      <Text>{data?.errorInfo?.errorType}</Text>
       <Text>{context?.extension?.issue?.id}</Text>
       <Text>{context?.extension?.issue?.key}</Text>
       <Textfield onChange={(e) => setTitle(e.target.value)} type="text" />
