@@ -1,47 +1,29 @@
 import { detectError } from "./errorDetector.js"
-export const processIssue = (issue) => {
-    const issueKey = issue.key
-    const summary = issue.fields.summary
-    const rawDescription = issue.fields.description
-    let description = rawDescription
-        ? extractTextFromADF(rawDescription)
-        : "Description not provided"
-    if (!description) {
-        description = "Description not provided"
+const BLOCK_TYPES = new Set([
+    "paragraph", "heading", "codeBlock", "listItem",
+    "blockquote", "tableRow", "rule"
+])
+export const extractTextFromADF = (node) => {
+    if (node === null || node === undefined) return ""
+    //jira api v2 esvel engiin string baival shuud butsaan
+    if (typeof node === "string") return node
+    if (Array.isArray(node)) {
+        return node.map(extractTextFromADF).join("")
     }
-    const errorInfo = detectError(description)
-
-    return {
-        issueKey,
-        summary,
-        description,
-        errorInfo
+    if (typeof node !== "object") return ""
+    switch (node.type) {
+        case "text":
+            return node.text || ""
+        case "hardBreak":
+            return "\n"
+        case "mention":
+            return node.attrs?.next || ""
+        case "emoji":
+            return node.attrs?.url || node.attrs?.shortName || ""
+        case "inlineCard":
+            return node.attrs?.url || ""
     }
-}
-export const extractTextFromADF = (description) => {
-    if (description === null || description === undefined) {
-        return ""
-    }
-
-    if (Array.isArray(description)) {
-        return description.map((item) => {
-            return extractTextFromADF(item)
-        }).join(" ")
-    }
-
-    if (typeof description === "object") {
-        if (description.type === "text") {
-            return description.text || ""
-        }
-
-        if (description.type === "doc") {
-            return extractTextFromADF(description.content)
-        }
-
-        if (description.content) {
-            return extractTextFromADF(description.content)
-        }
-    }
-
-    return ""
+    const inner = extractTextFromADF(node.content)
+    //block torliin node-iin daraa shin mor nemne
+    return BLOCK_TYPES.has(node.type) ? inner + "\n" : inner
 }

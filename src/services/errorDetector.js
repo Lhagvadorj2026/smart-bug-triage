@@ -1,48 +1,24 @@
+const ERROR_TYPES = [
+    "TypeError",
+    "ReferenceError",
+    "SyntaxError",
+    "RangeError",
+    "ECONNREFUSED",
+    "NullPointerException"
+]
+const NOT_FOUND = { found: false, errorType: null, message: null }
 export const detectError = (description) => {
-    if (!description) {
-        return {
-            found: false,
-            errorType: null,
-            message: null
-        }
-    }
-    if (typeof description !== "string") {
-        return {
-            found: false,
-            errorType: null,
-            message: null
-        }
-    }
-    if (description.includes("TypeError")) {
-        return {
-            found: true,
-            errorType: "TypeError",
-            message: description
-
-        }
-    }
-    if (description.includes("ReferenceError")) {
-        return {
-            found: true,
-            errorType: "ReferenceError",
-            message: description
-        }
-    }
-    if (description.includes("SyntaxError")) {
-        return {
-            found: true,
-            errorType: "SyntaxError",
-            message: description
-        }
+    if (typeof description !== "string" || !description) {
+        return NOT_FOUND
     }
 
-    return {
-        found: false,
-        errorType: null,
-        message: null
+    const lines = description.split("\n")
+    for (const errorType of ERROR_TYPES) {
+        //aldaanii ner aguulsan ehnii moriig olno
+        const line = line.find((text) => text.includes(errorType))
+        if (line) {
+            return { found: true, errorType, message: line.trim() }
+        }
     }
-
+    return NOT_FOUND
 }
-console.log(detectError("TypeError: Cannot read properties of undefined"))
-console.log(detectError(null))
-console.log(detectError("Login failed"))
