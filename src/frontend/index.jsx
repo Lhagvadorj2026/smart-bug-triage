@@ -1,45 +1,55 @@
-import React, { useEffect, useState } from 'react';
-import ForgeReconciler, { Text, Textfield, TextArea, Button, useProductContext } from '@forge/react';
+import React, { useCallback, useEffect, useState } from 'react';
+import ForgeReconciler, { Text, Button, Strong, useProductContext } from '@forge/react';
 import { invoke } from '@forge/bridge';
-
 const App = () => {
-  const [data, setData] = useState(null);
-  const [title, setTitle] = useState("")
-  const [description, setDescription] = useState("")
   const context = useProductContext();
-  const issueKey = context?.extension?.issue?.key
-  console.log('FRONTEND ISSUE KEY:', issueKey);
-  useEffect(() => {
-    console.log('FRONTEND ISSUE KEY:', issueKey);
-    if (!issueKey) return
-    invoke('getCurrentIssue', { issueKey })
-      .then((result) => {
-        console.log('JIRA ISSUE RESULT:', result);
-        setData(result);
-      })
-      .catch((error) => {
-        console.error('GET ISSUE ERROR:', error);
-      });
+  const issueKey = context?.extension?.issue?.key;
 
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null)
+
+  const loadIssue = useCallback(async () => {
+    if (!issueKey) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const result = await invoke('getCurrentIssue', { issueKey });
+      if (result?.error) {
+        setError(`Jira aldaa: ${result.status ?? result.message}`);
+        setData(null);
+      } else {
+        setData(result)
+      }
+    } catch (e) {
+      console.error('GET ISSUE ERROR:', e);
+      setError('Issue tatahad aldaa garlaa')
+    } finally {
+      setLoading(false);
+    }
   }, [issueKey]);
+  useEffect(() => {
+    loadIssue();
+  }, [loadIssue])
   return (
     <>
-      <Text>Hello world!</Text>
-      <Text>{data?.summary}</Text>
-      <Text>{data?.description}</Text>
-      <Text>{data?.errorInfo?.errorType}</Text>
-      <Text>{context?.extension?.issue?.id}</Text>
-      <Text>{context?.extension?.issue?.key}</Text>
-      <Textfield onChange={(e) => setTitle(e.target.value)} type="text" />
-      <TextArea onChange={(e) => setDescription(e.target.value)} name="" id=""></TextArea>
-      <Button onClick={() => {
-        invoke('getCurrentIssue', { issueKey }).then(setData)
-      }}>  Get Current Issue</Button>
-      <Button onClick={async () => {
-        const result = await invoke('testTeamworkGraph')
-      }} >Test Teamwork Graph</Button>
+      {loading && <Text>Ачаалж байна....</Text>}
+      {error && <Text>{error}</Text>}
+
+      {data && (
+        <>
+          <Text><Strong>{data.issueKey}</Strong>: {data.summary}</Text>
+          {data.errorInfo?.found ? (
+            <Text>Илэрсэн алдаа: {data.errorInfo.errorType} ({data.errorInfo.message})</Text>
+          ) : (
+            <Text>Алдаа илрээгүй</Text>
+          )}
+        </>
+      )}
+      <Button onClick={loadIssue}>Шинэчлэх</Button>
+
     </>
-  );
+  )
 };
 
 ForgeReconciler.render(

@@ -17,13 +17,26 @@ export const extractTextFromADF = (node) => {
         case "hardBreak":
             return "\n"
         case "mention":
-            return node.attrs?.next || ""
+            return node.attrs?.text || ""
         case "emoji":
-            return node.attrs?.url || node.attrs?.shortName || ""
+            return node.attrs?.text || node.attrs?.shortName || ""
         case "inlineCard":
             return node.attrs?.url || ""
     }
     const inner = extractTextFromADF(node.content)
     //block torliin node-iin daraa shin mor nemne
     return BLOCK_TYPES.has(node.type) ? inner + "\n" : inner
+}
+export const processIssue = (issue) => {
+    const { key: issueKey, fields = {} } = issue
+    const description =
+        extractTextFromADF(fields.description).trim() || "Description not provided"
+    return {
+        issueKey,
+        summary: fields.summary ?? "",
+        status: fields.status?.name ?? null,
+        priority: fields.priority?.name ?? null,
+        description,
+        errorInfo: detectError(description)
+    }
 }
